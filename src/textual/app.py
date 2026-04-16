@@ -1485,6 +1485,9 @@ class App(Generic[ReturnType], DOMNode):
             raise InvalidThemeError(message)
         return theme_name
 
+    _THEME_CSS_LOCATION = ("__textual_theme__", "Theme.css")
+    """CSS source location key used for theme-injected CSS."""
+
     def _watch_theme(self, theme_name: str) -> None:
         """Apply a theme to the application.
 
@@ -1496,9 +1499,24 @@ class App(Generic[ReturnType], DOMNode):
         self.set_class(dark, "-dark-mode", update=False)
         self.set_class(not dark, "-light-mode", update=False)
         self._refresh_truecolor_filter(self.ansi_theme)
+        self._update_theme_css(theme)
         self._invalidate_css()
         self.call_next(partial(self.refresh_css, animate=False))
         self.call_next(self.theme_changed_signal.publish, theme)
+
+    def _update_theme_css(self, theme: Theme) -> None:
+        """Update the theme-specific CSS in the stylesheet.
+
+        Args:
+            theme: The theme to apply CSS from.
+        """
+        self.stylesheet.remove_source(self._THEME_CSS_LOCATION)
+        if theme.css:
+            self.stylesheet.add_source(
+                theme.css,
+                read_from=self._THEME_CSS_LOCATION,
+                is_default_css=False,
+            )
 
     def _invalidate_css(self) -> None:
         """Invalidate CSS, so it will be refreshed."""
@@ -3375,6 +3393,13 @@ class App(Generic[ReturnType], DOMNode):
                     read_from = (app_path, f"{self.__class__.__name__}.CSS")
                     self.stylesheet.add_source(
                         self.CSS, read_from=read_from, is_default_css=False
+                    )
+                theme = self.current_theme
+                if theme.css:
+                    self.stylesheet.add_source(
+                        theme.css,
+                        read_from=self._THEME_CSS_LOCATION,
+                        is_default_css=False,
                     )
             except Exception as error:
                 self._handle_exception(error)

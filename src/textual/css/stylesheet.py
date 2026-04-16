@@ -330,6 +330,22 @@ class Stylesheet:
         """
         return (path, class_var) in self.source
 
+    def remove_source(self, read_from: CSSLocation) -> bool:
+        """Remove a CSS source by its location.
+
+        Args:
+            read_from: The location key of the source to remove.
+
+        Returns:
+            True if the source was found and removed, False otherwise.
+        """
+        if read_from in self.source:
+            del self.source[read_from]
+            self._require_parse = True
+            self._rules_map = None
+            return True
+        return False
+
     def add_source(
         self,
         css: str,

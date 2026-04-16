@@ -36,6 +36,13 @@ class Theme:
     luminosity_spread: float = 0.15
     text_alpha: float = 0.95
     variables: dict[str, str] = field(default_factory=dict)
+    css: str = ""
+    """Optional CSS that is applied when this theme is active.
+
+    This CSS is treated as user-level CSS (not default CSS), meaning it will
+    override widget DEFAULT_CSS. Use this to customize layout, padding,
+    borders, and other properties beyond what color variables can control.
+    """
 
     def to_color_system(self) -> ColorSystem:
         """
@@ -460,6 +467,92 @@ BUILTIN_THEMES: dict[str, Theme] = {
         dark=False,
         luminosity_spread=0.15,
         text_alpha=0.95,
+    ),
+    "textual-compact": Theme(
+        name="textual-compact",
+        primary="ansi_blue",
+        secondary="ansi_cyan",
+        warning="ansi_yellow",
+        error="ansi_red",
+        success="ansi_green",
+        accent="ansi_bright_blue",
+        foreground="ansi_default",
+        background="ansi_default",
+        surface="ansi_default",
+        panel="ansi_default",
+        boost="ansi_default",
+        dark=True,
+        variables={
+            "block-cursor-text-style": "reverse",
+            "block-cursor-blurred-text-style": "dim",
+            "input-cursor-text-style": "reverse",
+            "input-selection-background": "ansi_blue",
+            "scrollbar": "ansi_blue",
+            "border": "ansi_bright_blue",
+            "border-blurred": "ansi_blue",
+        },
+        css="""\
+Input {
+    border: none !important;
+    height: 1;
+    padding: 0;
+}
+Button {
+    min-width: 0;
+    border: none !important;
+    height: 1;
+}
+Select > SelectCurrent {
+    border: none !important;
+    padding: 0 1 0 0;
+}
+OptionList {
+    border: none !important;
+    padding: 0;
+}
+OptionList > .option-list--option {
+    padding: 0;
+}
+ToggleButton {
+    border: none !important;
+    padding: 0;
+}
+RadioSet {
+    border: none !important;
+    padding: 0;
+}
+TextArea {
+    border: none !important;
+    padding: 0;
+}
+Switch {
+    border: none !important;
+    padding: 0;
+}
+Collapsible {
+    padding-bottom: 0;
+    padding-left: 0;
+    border-top: none;
+}
+CollapsibleTitle {
+    padding: 0;
+}
+Collapsible > Contents {
+    padding: 0 0 0 2;
+}
+Tabs {
+    height: 1;
+}
+Underline {
+    display: none;
+}
+DataTable {
+    border: none !important;
+}
+Tree {
+    border: none !important;
+}
+""",
     ),
 }
 
